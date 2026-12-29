@@ -1,8 +1,8 @@
 const selectedContacts = new Map();
 const mandatoryFields = [
-  { inputId: 'taskTitle', errorId: 'titleErrorMessage' },
-  { inputId: 'taskDueDate', errorId: 'dateErrorMessage' },
-  { inputId: 'taskCategory', errorId: 'categoryErrorMessage' }
+  { inputId: "taskTitle", errorId: "titleErrorMessage" },
+  { inputId: "taskDueDate", errorId: "dateErrorMessage" },
+  { inputId: "taskCategory", errorId: "categoryErrorMessage" },
 ];
 
 /**
@@ -11,10 +11,10 @@ const mandatoryFields = [
  */
 function initDropdown() {
   const contacts = loadContactsFromSession();
-  const list = document.getElementById('dropdownList');
+  const list = document.getElementById("dropdownList");
   if (!list) return;
-  list.innerHTML = '';
-  contacts.forEach(contact => list.appendChild(createContactItem(contact)));
+  list.innerHTML = "";
+  contacts.forEach((contact) => list.appendChild(createContactItem(contact)));
   updateSearchPlaceholder();
 }
 
@@ -25,10 +25,10 @@ function initDropdown() {
  * @returns {Array<Object>} Array of contact objects with ID and color applied.
  */
 function loadContactsFromSession() {
-  const rawData = sessionStorage.getItem('joinData');
+  const rawData = sessionStorage.getItem("joinData");
   const data = rawData ? JSON.parse(rawData) : { contacts: {} };
   const contactsArray = Object.entries(data.contacts).map(([id, c]) => ({ id, ...c }));
-  return typeof assignContactColors === 'function' ? assignContactColors(contactsArray) : contactsArray;
+  return typeof assignContactColors === "function" ? assignContactColors(contactsArray) : contactsArray;
 }
 
 /**
@@ -39,11 +39,11 @@ function loadContactsFromSession() {
  * @returns {HTMLLIElement} The generated list item element for the contact.
  */
 function createContactItem(contact) {
-  const li = document.createElement('li');
+  const li = document.createElement("li");
   const initial = getInitial(contact.name);
   const color = contact.color || "#D1D1D1";
   li.innerHTML = templateContact(initial, contact.name, color);
-  li.addEventListener('click', (e) => handleContactClick(e, li, contact));
+  li.addEventListener("click", (e) => handleContactClick(e, li, contact));
   return li;
 }
 
@@ -55,16 +55,16 @@ function createContactItem(contact) {
 function toggleDropdown(e) {
   if (e) e.stopPropagation();
 
-  const dropdownContainer = e.target.closest('.dropdown');
+  const dropdownContainer = e.target.closest(".dropdown");
   if (!dropdownContainer) return;
 
-  const list = dropdownContainer.querySelector('.dropdown-list');
-  const arrow = dropdownContainer.querySelector('.dropdown-arrow');
+  const list = dropdownContainer.querySelector(".dropdown-list");
+  const arrow = dropdownContainer.querySelector(".dropdown-arrow");
 
-  const isVisible = list?.style.display === 'block';
+  const isVisible = list?.style.display === "block";
 
-  if (list) list.style.display = isVisible ? 'none' : 'block';
-  if (arrow) arrow.classList.toggle('rotated', !isVisible);
+  if (list) list.style.display = isVisible ? "none" : "block";
+  if (arrow) arrow.classList.toggle("rotated", !isVisible);
 }
 
 /**
@@ -75,14 +75,14 @@ function toggleDropdown(e) {
 function openDropdown(e) {
   if (e) e.stopPropagation();
 
-  const dropdownContainer = e.target.closest('.dropdown');
+  const dropdownContainer = e.target.closest(".dropdown");
   if (!dropdownContainer) return;
 
-  const list = dropdownContainer.querySelector('.dropdown-list');
-  const arrow = dropdownContainer.querySelector('.dropdown-arrow');
+  const list = dropdownContainer.querySelector(".dropdown-list");
+  const arrow = dropdownContainer.querySelector(".dropdown-arrow");
 
-  if (list) list.style.display = 'block';
-  if (arrow) arrow.classList.add('rotated');
+  if (list) list.style.display = "block";
+  if (arrow) arrow.classList.add("rotated");
 }
 
 /**
@@ -92,11 +92,11 @@ function openDropdown(e) {
  * @param {MouseEvent} e - The click event used to determine if it occurred outside the dropdown.
  */
 function closeDropdownExternal(e) {
-  const container = document.getElementById('dropdownContainer');
+  const container = document.getElementById("dropdownContainer");
   if (container && !container.contains(e.target)) {
-    const list = document.getElementById('dropdownList');
-    if (list) list.style.display = 'none';
-    document.getElementById('dropdownArrow')?.classList.remove('rotated');
+    const list = document.getElementById("dropdownList");
+    if (list) list.style.display = "none";
+    document.getElementById("dropdownArrow")?.classList.remove("rotated");
   }
 }
 
@@ -105,13 +105,13 @@ function closeDropdownExternal(e) {
  * and ensures the dropdown list is visible.
  */
 function filterContacts() {
-  const filter = document.getElementById('contactSearchInput')?.value.toLowerCase();
-  const listItems = document.querySelectorAll('#dropdownList li');
-  listItems.forEach(li => {
-    const name = li.querySelector('.contact-info span')?.textContent.toLowerCase();
+  const filter = document.getElementById("contactSearchInput")?.value.toLowerCase();
+  const listItems = document.querySelectorAll("#dropdownList li");
+  listItems.forEach((li) => {
+    const name = li.querySelector(".contact-info span")?.textContent.toLowerCase();
     li.style.display = name?.includes(filter) ? "" : "none";
   });
-  document.getElementById('dropdownList').style.display = 'block';
+  document.getElementById("dropdownList").style.display = "block";
 }
 
 /**
@@ -126,7 +126,7 @@ function handleContactClick(e, li, contact) {
   e.stopPropagation();
   const isSelected = selectedContacts.has(contact.id);
   isSelected ? selectedContacts.delete(contact.id) : selectedContacts.set(contact.id, contact);
-  li.classList.toggle('selected', !isSelected);
+  li.classList.toggle("selected", !isSelected);
   renderSelectedContacts();
 }
 
@@ -135,9 +135,9 @@ function handleContactClick(e, li, contact) {
  * Limits visibility to 4 and shows a "+X" badge for the rest.
  */
 function renderSelectedContacts() {
-  const box = document.getElementById('selectedContacts');
+  const box = document.getElementById("selectedContacts");
   if (!box) return;
-  box.innerHTML = '';
+  box.innerHTML = "";
 
   const contacts = Array.from(selectedContacts.values());
   const maxVisible = 4;
@@ -157,8 +157,8 @@ function renderSelectedContacts() {
  * Helper to create a badge element.
  */
 function createBadge(text, color) {
-  const tag = document.createElement('span');
-  tag.className = 'assign-to-initial';
+  const tag = document.createElement("span");
+  tag.className = "assign-to-initial";
   tag.textContent = text;
   tag.style.backgroundColor = color || "#D1D1D1";
   return tag;
@@ -169,11 +169,10 @@ function createBadge(text, color) {
  * based on the number of currently selected contacts.
  */
 function updateSearchPlaceholder() {
-  const input = document.getElementById('contactSearchInput');
+  const input = document.getElementById("contactSearchInput");
   if (!input) return;
-  input.placeholder = selectedContacts.size > 0
-    ? `${selectedContacts.size} contact(s) selected`
-    : 'Select contacts to assign';
+  input.placeholder =
+    selectedContacts.size > 0 ? `${selectedContacts.size} contact(s) selected` : "Select contacts to assign";
 }
 
 /**
@@ -182,7 +181,7 @@ function updateSearchPlaceholder() {
 function resetSelectedContacts() {
   selectedContacts.clear();
   renderSelectedContacts();
-  document.querySelectorAll("#dropdownList li").forEach(li => li.classList.remove("selected"));
+  document.querySelectorAll("#dropdownList li").forEach((li) => li.classList.remove("selected"));
 }
 
 /**
@@ -203,25 +202,26 @@ function createTask() {
  * category, task type, assigned contacts, and subtasks.
  */
 function assembleTask() {
-  const cat = document.getElementById('taskCategory');
+  const cat = document.getElementById("taskCategory");
   const selectedCategory = cat?.options[cat.selectedIndex]?.text.toLowerCase() || "";
 
   const TASKTYPE_TO_CATEGORY = {
     "technical task": "to do",
-    "user story": "to do"
+    "user story": "to do",
   };
 
   return {
-    title: document.getElementById('taskTitle').value.trim(),
-    description: document.getElementById('taskDescription').value.trim(),
-    dueDate: document.getElementById('taskDueDate').value,
-    priority: document.querySelector('.priority__button.active')?.value || 'medium',
+    title: document.getElementById("taskTitle").value.trim(),
+    description: document.getElementById("taskDescription").value.trim(),
+    dueDate: document.getElementById("taskDueDate").value,
+    priority: document.querySelector(".priority__button.active")?.value || "medium",
     taskType: selectedCategory,
-    category: (typeof selectedCategoryForNewTask !== 'undefined')
-      ? selectedCategoryForNewTask
-      : TASKTYPE_TO_CATEGORY[selectedCategory] || 'to do',
+    category:
+      typeof selectedCategoryForNewTask !== "undefined"
+        ? selectedCategoryForNewTask
+        : TASKTYPE_TO_CATEGORY[selectedCategory] || "to do",
     assignedTo: Array.from(selectedContacts.keys()),
-    subtasks: getSubtasks()
+    subtasks: getSubtasks(),
   };
 }
 
@@ -231,8 +231,10 @@ function assembleTask() {
  * @returns {Array<Object>} An array of subtask objects with `title` and `done` properties.
  */
 function getSubtasks() {
-  return Array.from(document.querySelectorAll('#addedSubtask .subtask-text'))
-    .map(st => ({ title: st.textContent.trim(), done: false }));
+  return Array.from(document.querySelectorAll("#addedSubtask .subtask-text")).map((st) => ({
+    title: st.textContent.trim(),
+    done: false,
+  }));
 }
 
 /**
@@ -279,11 +281,11 @@ function validateSingleField(field) {
  */
 function showError(input, errorText) {
   if (errorText) {
-    errorText.style.visibility = 'visible';
-    errorText.textContent = 'This field is required';
+    errorText.style.visibility = "visible";
+    errorText.textContent = "This field is required";
   }
   if (input) {
-    input.classList.add('error-border');
+    input.classList.add("error-border");
   }
 }
 
@@ -292,10 +294,10 @@ function showError(input, errorText) {
  */
 function hideError(input, errorText) {
   if (errorText) {
-    errorText.style.visibility = 'hidden';
+    errorText.style.visibility = "hidden";
   }
   if (input) {
-    input.classList.remove('error-border');
+    input.classList.remove("error-border");
   }
 }
 
@@ -305,10 +307,13 @@ function hideError(input, errorText) {
  * @param {Object} newTask - The task object to save.
  */
 function saveToStorage(newTask) {
-  const raw = sessionStorage.getItem('joinData');
+  const raw = sessionStorage.getItem("joinData");
   const data = raw ? JSON.parse(raw) : { tasks: {} };
-  data.tasks[`task${Date.now()}`] = newTask;
-  sessionStorage.setItem('joinData', JSON.stringify(data));
+  const id = `task${Date.now()}`;
+
+  data.tasks[id] = newTask;
+  sessionStorage.setItem("joinData", JSON.stringify(data));
+  putData("tasks/" + id, newTask);
 }
 
 /**
@@ -325,4 +330,4 @@ function getInitial(name) {
   return (first + last).toUpperCase();
 }
 
-document.addEventListener('click', closeDropdownExternal);
+document.addEventListener("click", closeDropdownExternal);
