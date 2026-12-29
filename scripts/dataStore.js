@@ -1,9 +1,9 @@
 const STORE_KEY = "joinData";
 
 let dataStore = {
-    tasks: null,
-    contacts: null,
-    users: null,
+  tasks: null,
+  contacts: null,
+  users: null,
 };
 
 /**
@@ -14,24 +14,24 @@ let dataStore = {
  * @returns {Promise<void>} Resolves when the data store is initialized.
  */
 async function initDataStore() {
-    const cached = sessionStorage.getItem(STORE_KEY);
+  const cached = sessionStorage.getItem(STORE_KEY);
 
-    if (cached) {
-        dataStore = JSON.parse(cached);
-        return;
-    }
+  if (cached) {
+    dataStore = JSON.parse(cached);
+    return;
+  }
 
-    dataStore.tasks = await getData("tasks");
-    dataStore.contacts = await getData("contacts");
-    dataStore.users = await getData("users");
-    saveStore();
+  dataStore.tasks = await getData("tasks");
+  dataStore.contacts = await getData("contacts");
+  dataStore.users = await getData("users");
+  saveStore();
 }
 
 /**
  * Saves the current data store to session storage under `STORE_KEY`.
  */
 function saveStore() {
-    sessionStorage.setItem(STORE_KEY, JSON.stringify(dataStore));
+  sessionStorage.setItem(STORE_KEY, JSON.stringify(dataStore));
 }
 
 /**
@@ -40,10 +40,12 @@ function saveStore() {
  * @returns {Array<Object>} Array of task objects with `id` included.
  */
 function getTasks() {
-    return dataStore.tasks ? Object.keys(dataStore.tasks).map(id => ({
+  return dataStore.tasks
+    ? Object.keys(dataStore.tasks).map((id) => ({
         id,
-        ...dataStore.tasks[id]
-    })) : [];
+        ...dataStore.tasks[id],
+      }))
+    : [];
 }
 
 /**
@@ -52,7 +54,7 @@ function getTasks() {
  * @returns {Array<Object>} Array of user objects.
  */
 function getUsers() {
-    return dataStore.users || [];
+  return dataStore.users || [];
 }
 
 /**
@@ -62,21 +64,20 @@ function getUsers() {
  * @returns {Array<Object>} Array of contact objects with color property.
  */
 function getContacts() {
-    if (!dataStore.contacts) return [];
-    const contactsArray = Object.keys(dataStore.contacts).map(id => ({
-        id,
-        ...dataStore.contacts[id]
-    }));
-    const coloredContacts = assignContactColors(contactsArray);
-    coloredContacts.forEach(contact => {
-        if (!dataStore.contacts[contact.id].color) {
-            dataStore.contacts[contact.id].color = contact.color;
-        }
-    });
-    saveStore();
-    return coloredContacts;
+  if (!dataStore.contacts) return [];
+  const contactsArray = Object.keys(dataStore.contacts).map((id) => ({
+    id,
+    ...dataStore.contacts[id],
+  }));
+  const coloredContacts = assignContactColors(contactsArray);
+  coloredContacts.forEach((contact) => {
+    if (!dataStore.contacts[contact.id].color) {
+      dataStore.contacts[contact.id].color = contact.color;
+    }
+  });
+  saveStore();
+  return coloredContacts;
 }
-
 
 /**
  * Updates the tasks in the data store and saves them to session storage.
@@ -84,8 +85,18 @@ function getContacts() {
  * @param {Array<Object>} newTasks - The new array of task objects.
  */
 function updateTasks(newTasks) {
-    dataStore.tasks = newTasks;
-    saveStore();
+  dataStore.tasks = newTasks;
+  saveStore();
+}
+
+/**
+ * Saves a single task to Firebase. Other tasks remain unchanged.
+ *
+ * @param {string} id - The ID of the task, e.g. "task1".
+ * @param {Object} task - The task data without the `id` field.
+ */
+function saveTaskToFirebase(id, task) {
+  putData("tasks/" + id, task);
 }
 
 /**
@@ -94,46 +105,42 @@ function updateTasks(newTasks) {
  * @param {Array<Object>} newContacts - The new array of contact objects.
  */
 function updateContacts(newContacts) {
-    dataStore.contacts = newContacts;
-    saveStore();
+  dataStore.contacts = newContacts;
+  saveStore();
 }
-
-
 
 /**
  * Adds the logged-in user as a temporary "You" contact.
  */
 function injectCurrentUserAsContact() {
-    const currentUser = JSON.parse(sessionStorage.getItem("loggedInUser"));
-    if (!currentUser) return;
+  const currentUser = JSON.parse(sessionStorage.getItem("loggedInUser"));
+  if (!currentUser) return;
 
-    if (!dataStore.contacts) dataStore.contacts = {};
+  if (!dataStore.contacts) dataStore.contacts = {};
 
-    const alreadyExists = Object.values(dataStore.contacts)
-        .some(c => c.isCurrentUser);
+  const alreadyExists = Object.values(dataStore.contacts).some((c) => c.isCurrentUser);
 
-    if (alreadyExists) return;
+  if (alreadyExists) return;
 
-    const id = "currentUser";
+  const id = "currentUser";
 
-    dataStore.contacts[id] = {
-        name: "You",
-        email: currentUser.email,
-        phone: " ",
-        color: "#29ABE2",
-        isCurrentUser: true
-    };
+  dataStore.contacts[id] = {
+    name: "You",
+    email: currentUser.email,
+    phone: " ",
+    color: "#29ABE2",
+    isCurrentUser: true,
+  };
 
-    saveStore();
+  saveStore();
 }
 
 /**
  * Removes the temporary "You" contact.
  */
 function removeCurrentUserContact() {
-    if (!dataStore.contacts) return;
+  if (!dataStore.contacts) return;
 
-    delete dataStore.contacts["currentUser"];
-    saveStore();
+  delete dataStore.contacts["currentUser"];
+  saveStore();
 }
-
