@@ -64,7 +64,7 @@
   }
 
   .content-limit {
-    max-width: calc(1440px - var(--sidebar-width));
+    max-width: calc(var(--content-max-width) - var(--sidebar-width));
     margin: 0;
   }
 

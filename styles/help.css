@@ -179,10 +179,10 @@
 }
 
 /* ================================================
-   Large Screens: Button stays at 1440px boundary
+   Large Screens: Button stays at 1920px boundary
    ================================================ */
-@media (min-width: 1441px) {
+@media (min-width: 1921px) {
   .back-btn {
-    right: calc((100vw - 1440px) + var(--spacing-5xl));
+    right: calc((100vw - var(--content-max-width)) + var(--spacing-5xl));
   }
 }
