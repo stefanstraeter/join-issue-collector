@@ -70,3 +70,23 @@ async function putData(path, data) {
     console.error("Error saving data:", error);
   }
 }
+
+/**
+ * Deletes the data at a given path in the Firebase Realtime Database.
+ * Everything below this path is removed as well.
+ * @param {string} path The path in the database, e.g. "tasks/task1".
+ * @return {Promise<void>}
+ */
+async function deleteData(path) {
+  try {
+    let response = await fetch(BASE_URL + path + ".json", {
+      method: "DELETE",
+    });
+    if (!response.ok) {
+      console.error("Error deleting data:", response.status);
+      return;
+    }
+  } catch (error) {
+    console.error("Error deleting data:", error);
+  }
+}

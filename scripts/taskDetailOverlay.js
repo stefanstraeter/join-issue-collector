@@ -105,6 +105,7 @@ async function deleteTask(taskId) {
   try {
     await updateTasks(tasksFromArrayToObject(tasks));
     closeTaskDetails();
+    deleteData(`tasks/${taskId}`);
     renderBoard(searchInput?.value || "");
   } catch {
     tasks = previousTasks;
