@@ -18,6 +18,11 @@ async function initDataStore() {
 
   if (cached) {
     dataStore = JSON.parse(cached);
+    const freshTasks = await getData("tasks");
+    if (freshTasks) {
+      dataStore.tasks = freshTasks;
+      saveStore();
+    }
     return;
   }
 
