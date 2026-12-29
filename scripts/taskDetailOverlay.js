@@ -1,5 +1,5 @@
-const taskDetailsOverlay = document.getElementById('taskDetailsOverlay');
-const taskDetailContent = document.getElementById('taskDetailContent');
+const taskDetailsOverlay = document.getElementById("taskDetailsOverlay");
+const taskDetailContent = document.getElementById("taskDetailContent");
 const overlayTransitionDuration = 250;
 let currentTask = null;
 
@@ -11,11 +11,11 @@ let currentTask = null;
  * @param {string} taskId - The unique ID of the task to open.
  */
 function openTaskDetails(taskId) {
-    currentTask = tasks.find(t => t.id === taskId);
-    if (!currentTask) return;
+  currentTask = tasks.find((t) => t.id === taskId);
+  if (!currentTask) return;
 
-    renderTaskOverlay();
-    showOverlay();
+  renderTaskOverlay();
+  showOverlay();
 }
 
 /**
@@ -24,13 +24,13 @@ function openTaskDetails(taskId) {
  * restores page scrolling, and resets the current task reference.
  */
 function closeTaskDetails() {
-    taskDetailsOverlay.classList.remove('show');
+  taskDetailsOverlay.classList.remove("show");
 
-    setTimeout(() => {
-        taskDetailsOverlay.classList.add('hidden');
-        document.body.style.overflow = '';
-        currentTask = null;
-    }, overlayTransitionDuration);
+  setTimeout(() => {
+    taskDetailsOverlay.classList.add("hidden");
+    document.body.style.overflow = "";
+    currentTask = null;
+  }, overlayTransitionDuration);
 }
 
 /**
@@ -38,11 +38,11 @@ function closeTaskDetails() {
  * to trigger the CSS transition and disables page scrolling.
  */
 function showOverlay() {
-    taskDetailsOverlay.classList.remove('hidden');
-    setTimeout(() => {
-        taskDetailsOverlay.classList.add('show');
-    }, 10);
-    document.body.style.overflow = 'hidden';
+  taskDetailsOverlay.classList.remove("hidden");
+  setTimeout(() => {
+    taskDetailsOverlay.classList.add("show");
+  }, 10);
+  document.body.style.overflow = "hidden";
 }
 
 /**
@@ -50,24 +50,24 @@ function showOverlay() {
  * Generates contact and subtask HTML templates and injects them into the overlay container.
  */
 function renderTaskOverlay() {
-    if (!currentTask) return;
+  if (!currentTask) return;
 
-    const contactsHTML = getDetailedContactTemplate(currentTask.assignedTo);
-    const subtasksHTML = getDetailSubtasksTemplate(currentTask.id, currentTask.subtasks);
-    const dueDateText = currentTask.dueDate ? formatTaskDate(currentTask.dueDate) : 'No date set';
-    const priorityName = currentTask.priority.charAt(0).toUpperCase() + currentTask.priority.slice(1);
-    const priorityIcon = `../assets/img/board/prio-${currentTask.priority.toLowerCase()}.svg`;
-    const taskTypeClass = currentTask.taskType.toLowerCase().replace(/\s/g, '-');
+  const contactsHTML = getDetailedContactTemplate(currentTask.assignedTo);
+  const subtasksHTML = getDetailSubtasksTemplate(currentTask.id, currentTask.subtasks);
+  const dueDateText = currentTask.dueDate ? formatTaskDate(currentTask.dueDate) : "No date set";
+  const priorityName = currentTask.priority.charAt(0).toUpperCase() + currentTask.priority.slice(1);
+  const priorityIcon = `../assets/img/board/prio-${currentTask.priority.toLowerCase()}.svg`;
+  const taskTypeClass = currentTask.taskType.toLowerCase().replace(/\s/g, "-");
 
-    taskDetailContent.innerHTML = getTaskDetailTemplate(
-        currentTask,
-        contactsHTML,
-        subtasksHTML,
-        dueDateText,
-        priorityName,
-        priorityIcon,
-        taskTypeClass
-    );
+  taskDetailContent.innerHTML = getTaskDetailTemplate(
+    currentTask,
+    contactsHTML,
+    subtasksHTML,
+    dueDateText,
+    priorityName,
+    priorityIcon,
+    taskTypeClass,
+  );
 }
 
 /**
@@ -80,15 +80,15 @@ function renderTaskOverlay() {
  * @returns {Promise<void>}
  */
 async function toggleSubtask(taskId, subtaskIndex) {
-    if (!currentTask || !currentTask.subtasks?.[subtaskIndex]) return;
+  if (!currentTask || !currentTask.subtasks?.[subtaskIndex]) return;
 
-    currentTask.subtasks[subtaskIndex].done =
-        !currentTask.subtasks[subtaskIndex].done;
+  currentTask.subtasks[subtaskIndex].done = !currentTask.subtasks[subtaskIndex].done;
 
-    await updateTasks(tasksFromArrayToObject(tasks));
+  await updateTasks(tasksFromArrayToObject(tasks));
+  saveTaskToFirebase(currentTask.id, dataStore.tasks[currentTask.id]);
 
-    renderTaskOverlay();
-    renderBoard(searchInput?.value || "");
+  renderTaskOverlay();
+  renderBoard(searchInput?.value || "");
 }
 
 /**
@@ -100,16 +100,16 @@ async function toggleSubtask(taskId, subtaskIndex) {
  * @returns {Promise<void>}
  */
 async function deleteTask(taskId) {
-    const previousTasks = [...tasks];
-    tasks = tasks.filter(t => t.id !== taskId);
-    try {
-        await updateTasks(tasksFromArrayToObject(tasks));
-        closeTaskDetails();
-        renderBoard(searchInput?.value || "");
-    } catch {
-        tasks = previousTasks;
-        renderBoard(searchInput?.value || "");
-    }
+  const previousTasks = [...tasks];
+  tasks = tasks.filter((t) => t.id !== taskId);
+  try {
+    await updateTasks(tasksFromArrayToObject(tasks));
+    closeTaskDetails();
+    renderBoard(searchInput?.value || "");
+  } catch {
+    tasks = previousTasks;
+    renderBoard(searchInput?.value || "");
+  }
 }
 
 /**
@@ -121,18 +121,20 @@ async function deleteTask(taskId) {
  * @returns {string} The generated HTML markup for the assigned contacts section.
  */
 function getDetailedContactTemplate(assignedIds) {
-    if (!assignedIds?.length) {
-        return getNoAssignedTemplate();
-    }
-    const contactsArray = getContacts();
-    return assignedIds.map(id => {
-        const contact = contactsArray.find(c => c.id === id);
-        if (!contact) return "";
+  if (!assignedIds?.length) {
+    return getNoAssignedTemplate();
+  }
+  const contactsArray = getContacts();
+  return assignedIds
+    .map((id) => {
+      const contact = contactsArray.find((c) => c.id === id);
+      if (!contact) return "";
 
-        const initials = getInitials(contact.name);
+      const initials = getInitials(contact.name);
 
-        return getDetailedContactItemTemplate(contact, initials);
-    }).join("");
+      return getDetailedContactItemTemplate(contact, initials);
+    })
+    .join("");
 }
 
 /**
@@ -144,12 +146,14 @@ function getDetailedContactTemplate(assignedIds) {
  * @returns {string} The generated HTML string for the subtasks section.
  */
 function getDetailSubtasksTemplate(taskId, subtasks) {
-    if (!subtasks?.length) {
-        return getNoSubtasksTemplate();
-    }
+  if (!subtasks?.length) {
+    return getNoSubtasksTemplate();
+  }
 
-    return subtasks.map((st, index) => {
-        const isDone = st.done;
-        return getDetailSubtaskItemTemplate(taskId, index, st.title, isDone);
-    }).join("");
+  return subtasks
+    .map((st, index) => {
+      const isDone = st.done;
+      return getDetailSubtaskItemTemplate(taskId, index, st.title, isDone);
+    })
+    .join("");
 }
