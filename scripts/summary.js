@@ -9,6 +9,7 @@ const progressCountEl = document.getElementById('progressCount');
 const feedbackCountEl = document.getElementById('feedbackCount');
 const boardCountEl = document.getElementById('boardCount');
 const urgentCountEl = document.getElementById('urgentCount');
+const emailCountEl = document.getElementById('emailCount');
 const displayDateEl = document.getElementById('displayDate');
 
 /**
@@ -83,6 +84,7 @@ function renderSummary() {
         progress: allTasks.filter(task => task.category === 'in progress').length,
         feedback: allTasks.filter(task => task.category === 'await feedback').length,
         urgent: allTasks.filter(task => task.priority === 'urgent').length,
+        email: allTasks.filter(task => task.aiGenerated).length,
     };
 
     todoCountEl.innerText = summary.todo;
@@ -91,6 +93,7 @@ function renderSummary() {
     feedbackCountEl.innerText = summary.feedback;
     boardCountEl.innerText = allTasks.length;
     urgentCountEl.innerText = summary.urgent;
+    emailCountEl.innerText = summary.email;
     displayDateEl.innerText = getNextDeadline();
 }
 
