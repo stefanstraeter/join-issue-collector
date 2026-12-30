@@ -12,20 +12,40 @@
  * @param {string} taskTypeClass - CSS class name representing the task type for styling.
  * @returns {string} - HTML string of the task detail template ready to be inserted into the DOM.
  */
-function getTaskDetailTemplate(task, contactsHTML, subtasksHTML, dueDateText, priorityName, priorityIcon, taskTypeClass) {
-    return `
+function getTaskDetailTemplate(
+  task,
+  contactsHTML,
+  subtasksHTML,
+  dueDateText,
+  priorityName,
+  priorityIcon,
+  taskTypeClass,
+) {
+  return `
         <div class="task-detail">
             <div class="task-detail__header">
-                <span class="task-card__category task-card__category--${taskTypeClass}">
-                    ${task.taskType}
-                </span>
+                <div class="task-detail__badges">
+                    <span class="task-card__category task-card__category--${taskTypeClass}">
+                        ${task.taskType}
+                    </span>
+                    ${
+                      task.aiGenerated
+                        ? `<span class="task-detail__ai-hint">
+                        <img src="../assets/img/task-detail/wand-stars.svg" alt="">
+                        <span class="task-detail__ai-text">AI-generated ticket</span>
+                    </span>`
+                        : ""
+                    }
+                </div>
                 <button class="task-detail__close-btn" onclick="closeTaskDetails()">
                     <img src="../assets/img/contacts/cancel.svg" alt="Close">
                 </button>
             </div>
 
             <h1 class="task-detail__title">${task.title}</h1>
-            <p class="task-detail__description">${task.description || ''}</p>
+            <p class="task-detail__description">${task.description || ""}</p>
+
+            ${task.creator ? getCreatorTemplate(task.creator) : ""}
 
             <div class="task-detail__property">
                 <span class="label">Due date:</span>
@@ -67,6 +87,49 @@ function getTaskDetailTemplate(task, contactsHTML, subtasksHTML, dueDateText, pr
 }
 
 /**
+ * Generates the HTML template for the creator row in the task detail view.
+ *
+ * @param {Object} creator - The creator with `name`, `email` and `type` ("member" or "extern").
+ * @returns {string} The generated HTML string for the creator row.
+ */
+function getCreatorTemplate(creator) {
+  const label = creator.type === "extern" ? "Extern" : "Member";
+
+  return `
+        <div class="task-detail__property task-detail__creator">
+            <span class="label">Creator:</span>
+            <span class="creator-badge creator-badge--${label.toLowerCase()}">
+                <img src="../assets/img/task-detail/creator-${label.toLowerCase()}.svg" alt="">
+                ${label}
+            </span>
+            <span class="creator__name">${creator.name}</span>
+            ${getCreatorLinkTemplate(creator)}
+        </div>
+    `;
+}
+
+/**
+ * Generates the link at the end of the creator row:
+ * an e-mail link for external creators, a contacts link for members.
+ *
+ * @param {Object} creator - The creator with `email` and `type` ("member" or "extern").
+ * @returns {string} The generated HTML string for the link.
+ */
+function getCreatorLinkTemplate(creator) {
+  const isExtern = creator.type === "extern";
+  const url = isExtern ? `mailto:${creator.email}` : "./contacts.html";
+  const icon = isExtern ? "creator-email" : "creator-profil";
+  const text = isExtern ? "E-mail" : "Profil";
+
+  return `
+        <a class="creator__link" href="${url}">
+            <img src="../assets/img/task-detail/${icon}.svg" alt="">
+            ${text}
+        </a>
+    `;
+}
+
+/**
  * Generates the HTML template for a single assigned contact item
  * in the task detail view.
  *
@@ -75,7 +138,7 @@ function getTaskDetailTemplate(task, contactsHTML, subtasksHTML, dueDateText, pr
  * @returns {string} The generated HTML string for the contact item.
  */
 function getDetailedContactItemTemplate(contact, initials) {
-    return `
+  return `
         <div class="detail-contact-item">
             <div class="task-card__user-badge"
                  style="background-color: ${contact.color}">
@@ -93,7 +156,7 @@ function getDetailedContactItemTemplate(contact, initials) {
  * @returns {string} The generated HTML string indicating no assigned contacts.
  */
 function getNoAssignedTemplate() {
-    return `
+  return `
         <span class="no-assigned">
             No one assigned
         </span>
@@ -111,11 +174,9 @@ function getNoAssignedTemplate() {
  * @returns {string} The generated HTML string for the subtask item.
  */
 function getDetailSubtaskItemTemplate(taskId, index, title, isDone) {
-    const imgChecked = isDone
-        ? '../assets/img/auth/checkbox-checked.svg'
-        : '../assets/img/auth/checkbox-default.svg';
+  const imgChecked = isDone ? "../assets/img/auth/checkbox-checked.svg" : "../assets/img/auth/checkbox-default.svg";
 
-    return `
+  return `
         <div class="detail-subtask-item"
              onclick="toggleSubtask('${taskId}', ${index})">
             <img src="${imgChecked}" alt="checkbox">
@@ -131,7 +192,7 @@ function getDetailSubtaskItemTemplate(taskId, index, title, isDone) {
  * @returns {string} The generated HTML string indicating no subtasks.
  */
 function getNoSubtasksTemplate() {
-    return `
+  return `
         <span class="no-subtasks">
             No subtasks
         </span>
@@ -147,7 +208,7 @@ function getNoSubtasksTemplate() {
  * @returns {string} The generated HTML string for the editable subtask item.
  */
 function templateEditSubtaskItem(st, index) {
-    return `
+  return `
         <li class="subtask-item">
             <div class="subtask-item-content">
                 <span class="subtask-text">${st.title}</span>
@@ -175,8 +236,8 @@ function templateEditSubtaskItem(st, index) {
  * @returns {string} The generated HTML string for the editable contact list item.
  */
 function templateEditContactItem(contact, isSelected, initials) {
-    return `
-        <li class="contact-item ${isSelected ? 'selected' : ''}" 
+  return `
+        <li class="contact-item ${isSelected ? "selected" : ""}" 
             data-id="${contact.id}"
             onclick="toggleContactSelectionEdit(event, '${contact.id}', '${contact.color}', '${initials}')">
 
@@ -187,7 +248,7 @@ function templateEditContactItem(contact, isSelected, initials) {
 
             <span class="contact-name">${contact.name}</span>
 
-            <span class="selection-checkmark ${isSelected ? 'checked' : ''}"></span>
+            <span class="selection-checkmark ${isSelected ? "checked" : ""}"></span>
         </li>
     `;
 }
@@ -208,7 +269,7 @@ function templateEditContactItem(contact, isSelected, initials) {
  * @returns {string} The generated HTML string for the edit task form.
  */
 function templateEditTaskForm(task) {
-    return `
+  return `
         <div class="task-detail edit-mode">
             <div class="task-detail__header justify-end">
                 <button class="task-detail__close-btn" onclick="closeTaskDetails()">
@@ -223,7 +284,7 @@ function templateEditTaskForm(task) {
 
             <div class="edit-section">
                 <span class="label">Description</span>
-                <textarea id="editDescription" class="task-description min-height">${task.description || ''}</textarea>
+                <textarea id="editDescription" class="task-description min-height">${task.description || ""}</textarea>
             </div>
 
             <div class="edit-section">
@@ -280,10 +341,10 @@ function templateEditTaskForm(task) {
  * Returns the HTML for a single priority button.
  */
 function templatePriorityButton(prio, lowPrio, isActive, iconPath) {
-    return `
+  return `
         <button type="button" 
                 id="prio-${lowPrio}" 
-                class="priority__button ${isActive ? lowPrio + ' active' : ''}" 
+                class="priority__button ${isActive ? lowPrio + " active" : ""}" 
                 onclick="setEditPriority('${lowPrio}')">
             ${prio} <img src="${iconPath}" id="prio-img-${lowPrio}">
         </button>
