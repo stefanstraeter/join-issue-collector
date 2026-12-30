@@ -199,11 +199,13 @@ function createTask() {
  * Collects all task form input values and assembles them into a task object.
  *
  * @returns {Object} The task object containing title, description, due date, priority,
- * category, task type, assigned contacts, and subtasks.
+ * category, task type, assigned contacts, subtasks, creator, and AI flag.
  */
 function assembleTask() {
   const cat = document.getElementById("taskCategory");
   const selectedCategory = cat?.options[cat.selectedIndex]?.text.toLowerCase() || "";
+
+  const currentUser = JSON.parse(sessionStorage.getItem("loggedInUser"));
 
   return {
     title: document.getElementById("taskTitle").value.trim(),
@@ -214,6 +216,12 @@ function assembleTask() {
     category: "triage",
     assignedTo: Array.from(selectedContacts.keys()),
     subtasks: getSubtasks(),
+    creator: {
+      name: currentUser.name,
+      email: currentUser.email,
+      type: "member",
+    },
+    aiGenerated: false,
   };
 }
 
