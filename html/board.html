@@ -66,8 +66,18 @@
         <div class="board__columns">
           <section class="board-column">
             <div class="board-column__header">
+              <span class="board-column__title" title="Triage">Triage</span>
+              <button class="board-column__add-btn" aria-label="Add task to column">
+                <img src="../assets/img/board/plusbutton.svg" alt="" />
+              </button>
+            </div>
+            <div class="board-column__drop-zone" id="triage"></div>
+          </section>
+
+          <section class="board-column">
+            <div class="board-column__header">
               <span class="board-column__title" title="To do">To do</span>
-              <button class="board-column__add-btn" data-category="to do" aria-label="Add task to column">
+              <button class="board-column__add-btn" aria-label="Add task to column">
                 <img src="../assets/img/board/plusbutton.svg" alt="" />
               </button>
             </div>
@@ -77,7 +87,7 @@
           <section class="board-column">
             <div class="board-column__header">
               <span class="board-column__title" title="In progress">In progress</span>
-              <button class="board-column__add-btn" data-category="in progress">
+              <button class="board-column__add-btn">
                 <img src="../assets/img/board/plusbutton.svg" alt="" />
               </button>
             </div>
@@ -87,7 +97,7 @@
           <section class="board-column">
             <div class="board-column__header">
               <span class="board-column__title" title="Await feedback">Await feedback</span>
-              <button class="board-column__add-btn" data-category="await feedback">
+              <button class="board-column__add-btn">
                 <img src="../assets/img/board/plusbutton.svg" alt="" />
               </button>
             </div>

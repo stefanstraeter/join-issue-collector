@@ -4,9 +4,15 @@ let currentDraggedElement = null;
 let currentMoveTask = null;
 
 const searchInput = document.getElementById("search-task");
-const columnsTask = ["toDo", "inProgress", "awaitFeedback", "done"];
-const CATEGORY_MAP = { toDo: "to do", inProgress: "in progress", awaitFeedback: "await feedback", done: "done" };
-const CATEGORY_ORDER = ["to do", "in progress", "await feedback", "done"];
+const columnsTask = ["triage", "toDo", "inProgress", "awaitFeedback", "done"];
+const CATEGORY_MAP = {
+  triage: "triage",
+  toDo: "to do",
+  inProgress: "in progress",
+  awaitFeedback: "await feedback",
+  done: "done",
+};
+const CATEGORY_ORDER = ["triage", "to do", "in progress", "await feedback", "done"];
 
 /**
  * Initializes the board: loads data, renders tasks, and sets up event listeners.
@@ -31,6 +37,11 @@ async function initBoard() {
  */
 function renderBoard(filterQuery = "") {
   const filteredTasks = filterTasks(tasks, filterQuery);
+
+  renderTaskColumn(
+    "triage",
+    filteredTasks.filter((task) => task.category === "triage"),
+  );
 
   renderTaskColumn(
     "toDo",
@@ -203,26 +214,14 @@ function initButtons() {
 }
 
 /**
- * Initializes all "Add Task" buttons (header + column buttons)
- * and passes the corresponding category to the overlay.
+ * Initializes all "Add Task" buttons (header + column buttons).
  */
 function initAddTaskButtons() {
   const addTaskButtons = document.querySelectorAll(".board__add-btn, .board-column__add-btn");
 
   addTaskButtons.forEach((btn) => {
-    btn.addEventListener("click", handleAddTaskButtonClick);
+    btn.addEventListener("click", openAddTaskOverlay);
   });
-}
-
-/**
- * Handles clicks on Add Task buttons.
- *
- * @param {MouseEvent} event - The click event.
- */
-function handleAddTaskButtonClick(event) {
-  const button = event.currentTarget;
-  const category = button.dataset.category || "to do";
-  openAddTaskOverlay(category);
 }
 
 /**
