@@ -47,6 +47,26 @@
   margin-bottom: 1.2rem;
 }
 
+.task-detail__badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.task-detail__ai-hint {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  font-size: var(--font-size-sm);
+}
+
+.task-detail__ai-text {
+  background: linear-gradient(90deg, #9327ff, #2ea1dc);
+  background-clip: text;
+  color: transparent;
+}
+
 .task-detail__close-btn {
   padding: 0.2rem;
   border-radius: 50%;

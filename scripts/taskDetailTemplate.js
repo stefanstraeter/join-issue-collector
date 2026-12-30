@@ -16,9 +16,15 @@ function getTaskDetailTemplate(task, contactsHTML, subtasksHTML, dueDateText, pr
     return `
         <div class="task-detail">
             <div class="task-detail__header">
-                <span class="task-card__category task-card__category--${taskTypeClass}">
-                    ${task.taskType}
-                </span>
+                <div class="task-detail__badges">
+                    <span class="task-card__category task-card__category--${taskTypeClass}">
+                        ${task.taskType}
+                    </span>
+                    ${task.aiGenerated ? `<span class="task-detail__ai-hint">
+                        <img src="../assets/img/addtask/wand_stars.svg" alt="">
+                        <span class="task-detail__ai-text">AI-generated ticket</span>
+                    </span>` : ""}
+                </div>
                 <button class="task-detail__close-btn" onclick="closeTaskDetails()">
                     <img src="../assets/img/contacts/cancel.svg" alt="Close">
                 </button>
